@@ -1,5 +1,9 @@
+type Props = {
+  cartCount: number;
+  onSearch: (value: string) => void;
+};
 
-export default function Header() {
+export default function Header({ cartCount, onSearch }: Props) {
   return (
     <header className="header">
       <div className="container header-inner">
@@ -9,13 +13,26 @@ export default function Header() {
 
         <nav className="nav">
           <a href="/">Trang chủ</a>
-          <a href="/products">Sản phẩm</a>
-          <a href="/about">Giới thiệu</a>
+          <a href="#categories">Danh mục</a>
+          <a href="#products">Sản phẩm</a>
+          <a href="#about">Giới thiệu</a>
         </nav>
 
-        <a href="/cart" className="cart-link">
-          🛒 Giỏ hàng (0)
-        </a>
+        <div className="header-actions">
+          <div className="search-box">
+            <span>⌕</span>
+            <input
+              type="search"
+              placeholder="Tìm chén, đĩa..."
+              onChange={(e) => onSearch(e.target.value)}
+            />
+          </div>
+
+          <a href="#cart" className="cart-link">
+            🛒 <span>Giỏ hàng</span>
+            <b>{cartCount}</b>
+          </a>
+        </div>
       </div>
     </header>
   );

@@ -1,5 +1,6 @@
-
 import Header from "./components/Header";
+import Banner from "./components/Banner";
+import CategoryList from "./components/CategoryList";
 import ProductList from "./components/ProductList";
 import Footer from "./components/Footer";
 import { products } from "./data/products";
@@ -10,10 +11,9 @@ function App() {
     <>
       <Header />
       <main>
-        <ProductList
-          title="Sản phẩm nổi bật"
-          items={products}
-        />
+        <Banner />
+        <CategoryList products={products} />
+        <ProductList title="Sản phẩm nổi bật" items={products} />
       </main>
       <Footer />
     </>
