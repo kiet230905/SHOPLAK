@@ -65,7 +65,7 @@ export const products: Product[] = [
     originalPrice: 490000,
     image: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=800",
     category: "Ấm trà",
-    stock: 8,
+    stock: 5,
     rating: 4.9,
   },
   {

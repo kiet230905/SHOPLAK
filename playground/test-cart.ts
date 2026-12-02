@@ -16,6 +16,8 @@ import { formatPrice } from "../src/utils/format.ts";
 import {
   filterProducts,
   getCategories,
+  searchByPriceRange,
+  groupByCategory,
 } from "../src/utils/product.ts";
 
 // Khởi tạo giỏ hàng
@@ -56,4 +58,15 @@ console.log(
     keyword: "chén",
     maxPrice: 500000,
   }).map((p) => p.name)
+);
+// Tìm sản phẩm theo khoảng giá
+console.log(
+  "Sản phẩm từ 100.000 đến 500.000đ:",
+  searchByPriceRange(products, 100000, 500000).map((p) => p.name)
+);
+
+// Đếm số sản phẩm theo danh mục
+console.log(
+  "Số sản phẩm theo danh mục:",
+  groupByCategory(products)
 );
