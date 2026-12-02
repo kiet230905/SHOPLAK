@@ -1,13 +1,11 @@
 
 type Props = {
   cartCount: number;
-  onSearch: (value: string) => void;
   onCartClick: () => void;
 };
 
 export default function Header({
   cartCount,
-  onSearch,
   onCartClick,
 }: Props) {
   return (
@@ -25,22 +23,12 @@ export default function Header({
         </nav>
 
         <div className="header-actions">
-          <div className="search-box">
-            <span>⌕</span>
-            <input
-              type="search"
-              placeholder="Tìm chén, đĩa..."
-              onChange={(e) => onSearch(e.target.value)}
-            />
-          </div>
-
           <button
             type="button"
             className="cart-link"
             onClick={onCartClick}
           >
-            🛒 <span>Giỏ hàng</span>
-            <b>{cartCount}</b>
+            🛒 Giỏ hàng ({cartCount})
           </button>
         </div>
       </div>

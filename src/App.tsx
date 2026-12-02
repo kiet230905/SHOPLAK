@@ -4,87 +4,76 @@ import { useState } from "react";
 import Header from "./components/Header";
 import Banner from "./components/Banner";
 import CategoryList from "./components/CategoryList";
+import SearchBar from "./components/SearchBar";
 import ProductList from "./components/ProductList";
-import Cart from "./components/Cart";
+import CartPanel from "./components/CartPanel";
 import Footer from "./components/Footer";
 
 import { products } from "./data/products";
+import type { Product } from "./data/products";
+
+import {
+  filterProducts,
+  getCategories,
+} from "./utils/product";
+
+import type { SortOrder } from "./utils/product";
 
 import {
   addToCart,
+  countItems,
   removeFromCart,
   updateQuantity,
-  countItems,
-  calcTotal,
 } from "./utils/cart";
 
 import type { CartItem } from "./utils/cart";
 
-import { filterProducts } from "./utils/product";
-
 import "./App.css";
 
 function App() {
+  // 6 State quản lý ứng dụng
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState("Tất cả");
-  const [search, setSearch] = useState("");
+  const [keyword, setKeyword] = useState("");
+  const [category, setCategory] = useState("");
+  const [sort, setSort] = useState<SortOrder | "">("");
+  const [showCart, setShowCart] = useState(false);
+  const [inStockOnly, setInStockOnly] = useState(false);
 
-  // Thông tin giỏ hàng
-  const cartCount = countItems(cart);
-  const cartTotal = calcTotal(cart);
-
-  // Lọc sản phẩm theo tìm kiếm và danh mục
-  const filteredProducts = filterProducts(products, {
-    keyword: search,
-    category:
-      selectedCategory === "Tất cả"
-        ? undefined
-        : selectedCategory,
+  // Lọc sản phẩm theo tên, danh mục, giá và tồn kho
+  const visibleProducts = filterProducts(products, {
+    keyword,
+    category: category || undefined,
+    sort: sort || undefined,
+  }).filter((product) => {
+    return !inStockOnly || product.stock > 0;
   });
-
-  // Sản phẩm giá dưới 300.000 đồng
-  const cheapProducts = filterProducts(products, {
-    maxPrice: 300000,
-    sort: "asc",
-  });
-
-  // Sản phẩm thuộc danh mục bộ chén đĩa
-  const dishSets = filterProducts(products, {
-    category: "Bộ chén đĩa",
-  });
-
-  // Sản phẩm sắp hết hàng: tồn kho từ 1 đến 5
-  const lowStockProducts = products.filter(
-    (product) => product.stock >= 1 && product.stock <= 5
-  );
 
   // Thêm sản phẩm vào giỏ
-  const handleAddToCart = (id: number) => {
-    const product = products.find((p) => p.id === id);
-
-    if (!product) return;
-
+  const handleAdd = (product: Product) => {
     const existing = cart.find(
-      (item) => item.product.id === id
+      (item) => item.product.id === product.id
     );
 
-    if (existing && existing.quantity >= product.stock) {
+    if (
+      product.stock <= 0 ||
+      (existing && existing.quantity >= product.stock)
+    ) {
       alert("Sản phẩm đã đạt số lượng tồn kho!");
       return;
     }
 
-    setCart((current) => addToCart(current, product));
-
-    alert("Đã thêm sản phẩm vào giỏ hàng!");
+    setCart((prev) => addToCart(prev, product));
+    setShowCart(true);
   };
 
-  // Cập nhật số lượng
-  const handleUpdateQuantity = (
-    id: number,
+  // Tăng hoặc giảm số lượng
+  const handleChangeQuantity = (
+    productId: number,
     quantity: number
   ) => {
-    const product = products.find((p) => p.id === id);
+    const product = products.find(
+      (p) => p.id === productId
+    );
 
     if (!product) return;
 
@@ -93,69 +82,69 @@ function App() {
       return;
     }
 
-    setCart((current) =>
-      updateQuantity(current, id, quantity)
+    setCart((prev) =>
+      updateQuantity(prev, productId, quantity)
     );
   };
 
-  // Xóa sản phẩm khỏi giỏ
-  const handleRemove = (id: number) => {
-    setCart((current) => removeFromCart(current, id));
+  // Xóa một sản phẩm
+  const handleRemove = (productId: number) => {
+    setCart((prev) =>
+      removeFromCart(prev, productId)
+    );
+  };
+
+  // Xóa toàn bộ giỏ hàng
+  const handleClearCart = () => {
+    setCart([]);
   };
 
   return (
     <>
       <Header
-        cartCount={cartCount}
-        onSearch={setSearch}
-        onCartClick={() => setCartOpen(true)}
+        cartCount={countItems(cart)}
+        onCartClick={() => setShowCart((current) => !current)}
       />
 
       <main>
-        {cartOpen ? (
-          <Cart
-            items={cart}
-            onUpdate={handleUpdateQuantity}
-            onRemove={handleRemove}
-            onClose={() => setCartOpen(false)}
-            total={cartTotal}
-          />
-        ) : (
-          <>
-            <Banner />
+        <Banner />
 
-            <CategoryList
-              products={products}
-              selectedCategory={selectedCategory}
-              onSelect={setSelectedCategory}
-            />
+        <CategoryList
+          products={products}
+          selectedCategory={category || "Tất cả"}
+          onSelect={(value) =>
+            setCategory(value === "Tất cả" ? "" : value)
+          }
+        />
 
-            <ProductList
-              title="Sản phẩm nổi bật"
-              items={filteredProducts}
-              onAdd={handleAddToCart}
-            />
+        <SearchBar
+          keyword={keyword}
+          category={category}
+          sort={sort}
+          categories={getCategories(products)}
+          inStockOnly={inStockOnly}
+          onKeywordChange={setKeyword}
+          onCategoryChange={setCategory}
+          onSortChange={setSort}
+          onInStockOnlyChange={setInStockOnly}
+        />
 
-            <ProductList
-              title="Giá dưới 300.000 đ"
-              items={cheapProducts}
-              onAdd={handleAddToCart}
-            />
-
-            <ProductList
-              title="Bộ chén đĩa"
-              items={dishSets}
-              onAdd={handleAddToCart}
-            />
-
-            <ProductList
-              title="Sản phẩm sắp hết hàng"
-              items={lowStockProducts}
-              onAdd={handleAddToCart}
-            />
-          </>
-        )}
+        <ProductList
+          title="Sản phẩm"
+          items={visibleProducts}
+          onAdd={handleAdd}
+        />
       </main>
+
+      {showCart && (
+        <CartPanel
+          items={cart}
+          onChangeQuantity={handleChangeQuantity}
+          onRemove={handleRemove}
+          onClear={handleClearCart}
+          onClose={() => setShowCart(false)}
+        />
+      )}
 
       <Footer />
     </>

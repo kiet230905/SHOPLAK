@@ -4,7 +4,7 @@ import { formatPrice } from "../utils/format";
 
 type Props = {
   product: Product;
-  onAdd: (id: number) => void;
+  onAdd: (product: Product) => void;
 };
 
 export default function ProductCard({ product, onAdd }: Props) {
@@ -56,16 +56,17 @@ export default function ProductCard({ product, onAdd }: Props) {
             ✓ Còn {product.stock} sản phẩm
           </span>
         )}
-<button
-  className="btn"
-  disabled={outOfStock}
-  onClick={() => {
-    console.log("Đã nhấn thêm giỏ hàng:", product.name);
-    onAdd(product.id);
-  }}
->
-  {outOfStock ? "Tạm hết hàng" : "＋ Thêm vào giỏ"}
-</button>
+
+        <button
+          className="btn"
+          disabled={outOfStock}
+          onClick={() => {
+            console.log("Đã nhấn thêm giỏ hàng:", product.name);
+            onAdd(product);
+          }}
+        >
+          {outOfStock ? "Tạm hết hàng" : "＋ Thêm vào giỏ"}
+        </button>
       </div>
     </article>
   );
