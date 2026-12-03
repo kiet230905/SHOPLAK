@@ -1,13 +1,16 @@
 
+import { Link } from "react-router";
 import type { Product } from "../data/products";
 import { formatPrice } from "../utils/format";
+import { useCart } from "../hooks/useCart";
 
 type Props = {
   product: Product;
-  onAdd: (product: Product) => void;
 };
 
-export default function ProductCard({ product, onAdd }: Props) {
+export default function ProductCard({ product }: Props) {
+  const { add } = useCart();
+
   const outOfStock = product.stock === 0;
 
   const discount = product.originalPrice
@@ -21,7 +24,13 @@ export default function ProductCard({ product, onAdd }: Props) {
   return (
     <article className="product-card">
       <div className="product-image">
-        <img src={product.image} alt={product.name} loading="lazy" />
+        <Link to={`/products/${product.id}`}>
+          <img
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+          />
+        </Link>
 
         {discount > 0 && (
           <span className="discount-tag">-{discount}%</span>
@@ -33,7 +42,9 @@ export default function ProductCard({ product, onAdd }: Props) {
           {product.category}
         </span>
 
-        <h3>{product.name}</h3>
+        <Link to={`/products/${product.id}`}>
+          <h3>{product.name}</h3>
+        </Link>
 
         <div className="product-rating">
           ⭐ {product.rating || 5}
@@ -60,10 +71,7 @@ export default function ProductCard({ product, onAdd }: Props) {
         <button
           className="btn"
           disabled={outOfStock}
-          onClick={() => {
-            console.log("Đã nhấn thêm giỏ hàng:", product.name);
-            onAdd(product);
-          }}
+          onClick={() => add(product)}
         >
           {outOfStock ? "Tạm hết hàng" : "＋ Thêm vào giỏ"}
         </button>

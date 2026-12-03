@@ -7,6 +7,8 @@ visitCount += 1;
 // 2. Template string
 console.log(`Chào mừng đến ${shopName}! Lượt xem: ${visitCount}`);
 
+
+
 // 3. Arrow function, tham số mặc định
 const discount = (price: number, percent = 10) =>
   price - (price * percent) / 100;
